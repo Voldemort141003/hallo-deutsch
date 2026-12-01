@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Tahap 2: image akhir yang ringan, hanya berisi hasil build
+
 FROM node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
