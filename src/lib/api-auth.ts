@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "@/lib/auth";
+import { createLogger } from "@/lib/logger";
 import { isValidIanaTimeZone } from "@/services/streakMath";
 
-export async function requireApiSession() {
+const logger = createLogger("service:api-auth");
+
+export async function requireApiSession(route?: string) {
   const session = await getServerSession();
   if (!session?.user?.id) {
+    logger.warn("Unauthenticated API request rejected", {
+      route: route ?? "unknown",
+    });
     return {
       session: null,
       errorResponse: NextResponse.json(

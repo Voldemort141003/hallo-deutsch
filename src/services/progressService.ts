@@ -32,6 +32,7 @@ import {
   pushRewardNotifications,
   triggerRankUpCelebration,
 } from "@/services/rewardNotificationStore";
+import { createLogger } from "@/lib/logger";
 import {
   computeStreakMetrics,
   createEmptyStreakSummary,
@@ -42,6 +43,7 @@ import { grantXpTransaction, sumXpTransactions } from "@/services/xpService";
 
 const DEFAULT_STORAGE_KEY = "hallo_deutsch_lesson_progress_v1";
 const MIGRATION_FLAG_PREFIX = "hallo_deutsch_migrated_v1_";
+const progressLogger = createLogger("client:progress-sync");
 
 let activeUserId = "guest";
 const syncQueueByUser = new Map<string, Promise<void>>();
@@ -161,7 +163,9 @@ function enqueueServerSync(
     .catch(() => undefined)
     .then(task)
     .catch((err) => {
-      console.error("Progress server sync error:", err);
+      progressLogger.warn("Progress server sync failed", {
+        error: err instanceof Error ? err.message : "Sync failed",
+      });
     });
   syncQueueByUser.set(userId, next);
   return next;

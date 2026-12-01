@@ -3,7 +3,10 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { createLogger } from "@/lib/logger";
 import { getPrisma } from "@/lib/prisma";
+
+const logger = createLogger("service:auth");
 
 type BetterAuthInstance = ReturnType<typeof createAuthInstance>;
 
@@ -51,7 +54,16 @@ export async function getServerSession() {
       headers: reqHeaders,
     });
     return session;
-  } catch {
+  } catch (err) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      (err as { digest?: unknown }).digest === "DYNAMIC_SERVER_USAGE"
+    ) {
+      throw err;
+    }
+    logger.error("Failed to retrieve server session", err);
     return null;
   }
 }
@@ -59,6 +71,9 @@ export async function getServerSession() {
 export async function requirePageSession(callbackUrl: string) {
   const session = await getServerSession();
   if (!session?.user) {
+    logger.warn("Unauthenticated access to protected page redirected", {
+      callbackUrl,
+    });
     redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
   return session;

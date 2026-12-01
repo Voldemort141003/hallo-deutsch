@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/api-auth";
+import { createLogger } from "@/lib/logger";
 import { getUserProgressFromDb } from "@/services/serverProgressRepository";
 
+const logger = createLogger("api:progress");
+
 export async function GET() {
-  const { session, errorResponse } = await requireApiSession();
+  const start = Date.now();
+  const { session, errorResponse } = await requireApiSession("/api/progress");
   if (errorResponse) return errorResponse;
 
   try {
     const progress = await getUserProgressFromDb(session.user.id);
+    logger.debug("User progress fetched", {
+      userId: session.user.id,
+      totalXp: progress.totalXp,
+      durationMs: Date.now() - start,
+    });
     return NextResponse.json({
       user: {
         id: session.user.id,
@@ -17,7 +26,10 @@ export async function GET() {
       progress,
     });
   } catch (err) {
-    console.error("Failed to load user progress:", err);
+    logger.error("Failed to load user progress", err, {
+      userId: session.user.id,
+      durationMs: Date.now() - start,
+    });
     return NextResponse.json(
       { error: "Gagal mengambil data progres pengguna." },
       { status: 500 }
