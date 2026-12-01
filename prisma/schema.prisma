@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// BETTER AUTH CORE TABLES
+// ==========================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions             Session[]
+  accounts             Account[]
+  progressSummary      UserProgressSummary?
+  xpTransactions       XpTransactionRecord[]
+  lessonUnits          LessonUnitProgressRecord[]
+  lessonHistory        LessonHistoryRecord[]
+  completedLevels      CompletedLevelRecord[]
+  vocabularyRecords    UserVocabularyRecord[]
+  flashcardHistory     FlashcardHistoryRecord[]
+  quizAttempts         QuizAttemptRecord[]
+  unlockedAchievements UnlockedAchievementRecord[]
+  rankHistory          RankHistoryRecord[]
+  dailyActivities      DailyActivityRecord[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ==========================================
+// HALLO DEUTSCH PER-USER LEARNING & GAMIFICATION
+// ==========================================
+
+model UserProgressSummary {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalXp          Int      @default(0)
+  rankLevel        Int      @default(1)
+  rankName         String   @default("Anfänger")
+  timezone         String   @default("Asia/Jakarta")
+  currentStreak    Int      @default(0)
+  longestStreak    Int      @default(0)
+  lastActivityDate String?
+  updatedAt        DateTime @updatedAt
+
+  @@map("user_progress_summary")
+}
+
+model DailyActivityRecord {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityDate String
+  activityType String
+  timezone     String   @default("Asia/Jakarta")
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, activityDate])
+  @@index([userId, activityDate])
+  @@map("daily_activity_record")
+}
+
+model XpTransactionRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  txId      String
+  source    String
+  amount    Int
+  label     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, txId])
+  @@index([userId, createdAt])
+  @@map("xp_transaction_record")
+}
+
+model LessonUnitProgressRecord {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unitKey         String
+  levelCode       String
+  topicSlug       String
+  completed       Boolean  @default(true)
+  bestScore       Int      @default(0)
+  lastScore       Int      @default(0)
+  attempts        Int      @default(1)
+  lastCompletedAt DateTime @default(now())
+
+  @@unique([userId, unitKey])
+  @@index([userId])
+  @@map("lesson_unit_progress_record")
+}
+
+model CompletedLevelRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  levelCode   String
+  completedAt DateTime @default(now())
+
+  @@unique([userId, levelCode])
+  @@index([userId])
+  @@map("completed_level_record")
+}
+
+model LessonHistoryRecord {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unitKey        String
+  levelCode      String
+  topicSlug      String
+  topicTitle     String
+  score          Int
+  correctCount   Int
+  totalQuestions Int
+  xpEarned       Int
+  unitBonusXp    Int
+  levelBonusXp   Int
+  completedAt    DateTime @default(now())
+
+  @@index([userId, completedAt])
+  @@map("lesson_history_record")
+}
+
+model UserVocabularyRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId    String
+  status    String   // "mastered" | "review"
+  awardedXp Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, cardId])
+  @@index([userId, status])
+  @@map("user_vocabulary_record")
+}
+
+model FlashcardHistoryRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId      String
+  label       String
+  category    String
+  levelCode   String
+  xpEarned    Int
+  completedAt DateTime @default(now())
+
+  @@index([userId, completedAt])
+  @@map("flashcard_history_record")
+}
+
+model QuizAttemptRecord {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attemptId       String
+  levelCode       String
+  category        String
+  score           Int
+  correctCount    Int
+  wrongCount      Int
+  totalQuestions  Int
+  xpEarned        Int
+  durationSeconds Int
+  completedAt     DateTime @default(now())
+
+  @@unique([userId, attemptId])
+  @@index([userId, completedAt])
+  @@map("quiz_attempt_record")
+}
+
+model UnlockedAchievementRecord {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  medalId    String
+  title      String
+  bonusXp    Int
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, medalId])
+  @@index([userId])
+  @@map("unlocked_achievement_record")
+}
+
+model RankHistoryRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromRank  String
+  toRank    String
+  totalXp   Int
+  changedAt DateTime @default(now())
+
+  @@index([userId, changedAt])
+  @@map("rank_history_record")
+}
