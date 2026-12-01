@@ -1,30 +1,73 @@
-import { Feature } from "@/types";
+import Link from "next/link";
+import type { Feature } from "@/types";
 
 interface FeatureListProps {
   features: Feature[];
 }
 
-const accents = ["border-t-black", "border-t-de-red", "border-t-de-gold"];
+const badgeTones = [
+  "bg-de-gold text-de-black",
+  "bg-[#1D4ED8] text-white",
+  "bg-de-red text-white",
+  "bg-emerald-600 text-white",
+];
 
 export default function FeatureList({ features }: FeatureListProps) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16">
-      <h2 className="text-center text-3xl font-bold">Fitur Unggulan</h2>
-      <p className="mt-2 text-center text-gray-600">
-        Semua yang kamu butuhkan untuk belajar secara konsisten.
-      </p>
-
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map((f, i) => (
-          <div
-            key={f.id}
-            className={`rounded-xl border border-gray-200 border-t-4 p-6 shadow-sm transition hover:shadow-md ${accents[i % 3]}`}
-          >
-            <div className="text-3xl">{f.icon}</div>
-            <h3 className="mt-3 text-lg font-semibold">{f.title}</h3>
-            <p className="mt-1 text-sm text-gray-600">{f.description}</p>
+    <section className="border-b-2 border-de-black bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-[#1D4ED8]">
+              Sistem Belajar Terpadu
+            </p>
+            <h2 className="mt-1.5 text-3xl font-black tracking-tight text-de-black">
+              Fitur Belajar Hallo Deutsch
+            </h2>
           </div>
-        ))}
+          <p className="max-w-md text-sm font-medium text-gray-700">
+            Empat pilar latihan yang saling terhubung dengan penyimpanan XP,
+            Rank, Medal, dan Daily Streak harian.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((f, i) => {
+            const cardBody = (
+              <article className="flex h-full flex-col justify-between rounded-xl border-2 border-de-black bg-[#FFFDF7] p-5 shadow-[4px_4px_0_#111111] transition hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#111111]">
+                <div>
+                  <span
+                    className={`inline-block rounded-md border border-de-black px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${
+                      badgeTones[i % badgeTones.length]
+                    }`}
+                  >
+                    {f.badge ?? "Fitur"}
+                  </span>
+                  <h3 className="mt-4 text-lg font-black text-de-black">
+                    {f.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-700">
+                    {f.description}
+                  </p>
+                </div>
+
+                {f.href && (
+                  <p className="mt-5 text-xs font-extrabold uppercase tracking-wide text-[#1D4ED8]">
+                    Buka {f.title} →
+                  </p>
+                )}
+              </article>
+            );
+
+            return f.href ? (
+              <Link key={f.id} href={f.href} className="block h-full">
+                {cardBody}
+              </Link>
+            ) : (
+              <div key={f.id}>{cardBody}</div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

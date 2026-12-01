@@ -1,58 +1,44 @@
 import { Feature, Level } from "@/types";
+import { lessonLevels } from "@/services/lessonData";
 
 export const features: Feature[] = [
   {
-    id: "f1",
-    icon: "📚",
-    title: "Materi Terstruktur",
+    id: "lessons",
+    title: "Lessons Terstruktur",
+    badge: "A1 & A2",
     description:
-      "Kosakata dan contoh kalimat per level dan topik, lengkap dengan arti Indonesia.",
+      "Materi kosakata, tata bahasa, dan latihan soal bertahap dengan sistem unit terbuka dan +20 XP per unit.",
+    href: "/lessons",
   },
   {
-    id: "f2",
-    icon: "🃏",
-    title: "Flashcard",
-    description: "Balik kartu dan tandai kata yang sudah kamu hafal.",
+    id: "flashcard",
+    title: "Flashcard & Kosakata",
+    badge: "CEFR A1–C2",
+    description:
+      "Hafalkan kosakata Jerman lengkap dengan artikel der/die/das, bentuk jamak, contoh kalimat, dan penguasaan kata.",
+    href: "/flashcard",
   },
   {
-    id: "f3",
-    icon: "🔊",
-    title: "Audio Pelafalan",
-    description: "Dengarkan pengucapan bahasa Jerman langsung dari browser.",
+    id: "quiz",
+    title: "Quiz Interaktif",
+    badge: "4 Kategori",
+    description:
+      "Uji kemampuan Vocabulary, Grammar, Translation, dan Reading dengan timer fleksibel dan pembahasan langsung.",
+    href: "/quiz",
   },
   {
-    id: "f4",
-    icon: "📝",
-    title: "Kuis Interaktif",
-    description: "Uji pemahamanmu dan lihat skor beserta pembahasan.",
-  },
-  {
-    id: "f5",
-    icon: "📈",
-    title: "Progress & Streak",
-    description: "Pantau kemajuan dan jaga konsistensi belajar harianmu.",
-  },
-  {
-    id: "f6",
-    icon: "⭐",
-    title: "Kata Favorit",
-    description: "Simpan kata atau pelajaran yang ingin diulang kembali.",
+    id: "progress",
+    title: "Progress & Daily Streak",
+    badge: "Gamifikasi",
+    description:
+      "Pantau Daily Streak, total XP, kenaikan Rank dari Anfänger ke Deutschmeister, dan koleksi Medal.",
+    href: "/progress",
   },
 ];
 
-export const levels: Level[] = [
-  {
-    code: "A1",
-    title: "Pemula",
-    description:
-      "Mulai dari dasar: menyapa, memperkenalkan diri, dan kebutuhan sehari-hari.",
-    topics: ["Salam", "Angka", "Keluarga", "Makanan"],
-  },
-  {
-    code: "A2",
-    title: "Dasar Lanjutan",
-    description:
-      "Berkomunikasi dalam situasi sederhana seperti belanja, bepergian, dan rutinitas.",
-    topics: ["Belanja", "Transportasi", "Kegiatan Harian", "Cuaca"],
-  },
-];
+export const levels: Level[] = lessonLevels.map((lv) => ({
+  code: lv.code,
+  title: lv.title,
+  description: lv.description,
+  topics: lv.topics.map((t) => t.title),
+}));
