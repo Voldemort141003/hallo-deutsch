@@ -18,7 +18,7 @@ export default async function RegisterPage({
   searchParams,
 }: RegisterPageProps) {
   const params = await searchParams;
-  const safeCallbackUrl = sanitizeCallbackUrl(params.callbackUrl, "/progress");
+  const safeCallbackUrl = sanitizeCallbackUrl(params.callbackUrl, "/dashboard");
   const session = await getServerSession();
 
   if (session?.user) {
