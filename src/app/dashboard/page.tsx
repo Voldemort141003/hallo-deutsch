@@ -39,6 +39,12 @@ const menus = [
     icon: "🎧",
     href: "/listening",
     },
+    {
+    title: "Profile",
+    description: "Lihat informasi akun dan perjalanan belajarmu.",
+    icon: "👤",
+    href: "/profile",
+    },
 ];
 
 const dailyWords = [
@@ -99,7 +105,7 @@ export default async function DashboardPage() {
             Pilih aktivitas yang ingin kamu pelajari.
           </p>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {menus.map((menu) => (
               <Link
                 key={menu.href}
