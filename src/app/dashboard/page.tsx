@@ -33,6 +33,12 @@ const menus = [
     icon: "🏆",
     href: "/progress",
   },
+  {
+    title: "Listening",
+    description: "Latih kemampuan mendengarkan bahasa Jerman.",
+    icon: "🎧",
+    href: "/listening",
+    },
 ];
 
 const dailyWords = [
