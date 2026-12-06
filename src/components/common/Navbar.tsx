@@ -64,7 +64,7 @@ export default function Navbar() {
             {links.map((l) => (
               <li key={l.href}>
                 <Link
-                  href={l.href}
+                  href={l.href === "/" && user ? "/dashboard" : l.href}
                   className="text-sm font-medium text-gray-300 transition hover:text-de-gold"
                 >
                   {l.label}
