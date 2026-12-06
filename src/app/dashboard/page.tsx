@@ -1,4 +1,4 @@
-
+import { getCurrentTimestamp } from "./dateUtils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePageSession } from "@/lib/auth";
@@ -65,7 +65,10 @@ export default async function DashboardPage() {
     session.user.email ||
     "Pelajar";
 
-  const day = Math.floor(Date.now() / 86400000);
+  const timestamp = await getCurrentTimestamp();
+    const day = Math.floor(
+    (timestamp + 7 * 60 * 60 * 1000) / 86400000
+    );
   const dailyWord = dailyWords[day % dailyWords.length];
 
   return (

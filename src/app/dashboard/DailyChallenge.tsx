@@ -1,4 +1,4 @@
-
+import { getCurrentTimestamp } from "./dateUtils";
 import Link from "next/link";
 import { getPrisma } from "@/lib/prisma";
 
@@ -11,7 +11,8 @@ export default async function DailyChallenge({
 
   // Menghitung awal dan akhir hari berdasarkan WIB
   const offset = 7 * 60 * 60 * 1000;
-  const now = new Date(Date.now() + offset);
+  const timestamp = await getCurrentTimestamp();
+  const now = new Date(timestamp + offset);
 
   now.setUTCHours(0, 0, 0, 0);
 
