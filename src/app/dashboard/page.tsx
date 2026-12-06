@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePageSession } from "@/lib/auth";
+import DailyChallenge from "./DailyChallenge";
 
 export const metadata: Metadata = {
   title: "Dashboard | Hallo Deutsch",
@@ -118,6 +119,9 @@ export default async function DashboardPage() {
             ))}
           </div>
         </section>
+
+        {/* Daily Challenge */}
+        <DailyChallenge userId={session.user.id} />
 
         {/* Daily Vocabulary */}
         <section className="mt-10 rounded-xl border-2 border-de-black bg-white p-6 shadow-[4px_4px_0_#111111]">
