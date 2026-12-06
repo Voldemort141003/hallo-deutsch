@@ -16,7 +16,7 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const safeCallbackUrl = sanitizeCallbackUrl(params.callbackUrl, "/progress");
+  const safeCallbackUrl = sanitizeCallbackUrl(params.callbackUrl, "/dashboard");
   const session = await getServerSession();
 
   if (session?.user) {
